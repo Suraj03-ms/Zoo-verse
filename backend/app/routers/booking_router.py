@@ -8,8 +8,8 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.auth import get_current_user
 from app.database import get_db
-from app.models import Booking, Pass, RideSlot, User
-from app.schemas import BookingCreate, BookingOut, MyBookingOut, PassOut, RideComboCreate, RideSlotOut
+from app.models import Booking, RideSlot, User
+from app.schemas import BookingCreate, BookingOut, MyBookingOut, RideComboCreate, RideSlotOut
 from app.services.booking_service import create_booking, create_ride_combo
 from app.services.qr_service import make_qr_data_url
 
@@ -73,10 +73,3 @@ def my_bookings(db: Session = Depends(get_db), user: User = Depends(get_current_
         })
         results.append(result)
     return results
-
-
-@router.get("/passes/mine", response_model=list[PassOut])
-def my_passes(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    passes = db.scalars(select(Pass).where(Pass.user_id == user.id).order_by(Pass.created_at.desc())).all()
-    return [PassOut.model_validate(item).model_copy(update={"qr_code": make_qr_data_url(item.qr_token)}) for item in passes]
-

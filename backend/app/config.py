@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def require_supported_database_url(cls, value: str) -> str:
+        if value.startswith("postgresql://"):
+            value = value.replace("postgresql://", "postgresql+psycopg://", 1)
         if not value.startswith(("postgresql+psycopg://", "postgresql://", "sqlite:///")):
             raise ValueError("DATABASE_URL must use PostgreSQL with psycopg or a local SQLite URL")
         return value

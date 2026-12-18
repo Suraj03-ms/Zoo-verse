@@ -76,7 +76,7 @@ export default function BookTickets({ user, onLogin, onComplete }) {
           camel_slot_id: Number(comboSlots.CAMEL),
         } })
       }
-      setMessage('Booked! Your scannable pass is ready in My passes.')
+      setMessage('Booked! Your scannable pass is available with your booking history.')
       onComplete()
     } catch (e) { setError(e.message) } finally { setLoading(false) }
   }

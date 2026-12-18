@@ -24,7 +24,7 @@ export default function AdoptAnimal({ user, onLogin, onSubscribed }) {
     setBusyId(id); setError(''); setSuccess('')
     try {
       await api('/subscriptions', { method: 'POST', body: { animal_id: id } })
-      setSuccess(`${name} is now part of your story. Your 30-day pass is waiting in My passes.`)
+      setSuccess(`${name} is now part of your story. Your subscription is active for 30 days.`)
       onSubscribed()
     } catch (e) { setError(e.message) } finally { setBusyId(null) }
   }

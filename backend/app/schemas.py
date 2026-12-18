@@ -146,20 +146,6 @@ class MyBookingOut(BookingOut):
     qr_code: str | None = None
 
 
-class PassOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    id: int
-    booking_id: int | None
-    subscription_id: int | None
-    pass_category: str
-    qr_token: UUID
-    valid_until: date
-    is_used: bool
-    used_at: datetime | None
-    created_at: datetime
-    qr_code: str | None = None
-
-
 class SubscriptionCreate(BaseModel):
     animal_id: int
 

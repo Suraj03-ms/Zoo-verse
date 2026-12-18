@@ -53,3 +53,7 @@ cd backend
 ```
 
 The QR tests run with SQLite. The last-seat concurrency test runs when `TEST_DATABASE_URL` points to a PostgreSQL test database.
+
+## Deploy
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the Render Blueprint and Neon PostgreSQL setup. The deployment keeps database credentials out of the repository and configures the production frontend/API origins.

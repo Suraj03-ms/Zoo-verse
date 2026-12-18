@@ -8,9 +8,8 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.auth import get_current_user
 from app.database import get_db
-from app.models import Animal, Pass, Subscription, User
-from app.schemas import AnimalOut, MySubscriptionOut, PassOut, SubscriptionCreate, SubscriptionOut
-from app.services.qr_service import make_qr_data_url
+from app.models import Animal, Subscription, User
+from app.schemas import AnimalOut, MySubscriptionOut, SubscriptionCreate, SubscriptionOut
 
 router = APIRouter(prefix="/api", tags=["animal subscriptions"])
 
@@ -88,11 +87,3 @@ def my_subscriptions(db: Session = Depends(get_db), user: User = Depends(get_cur
             pass_status=pass_status,
         ))
     return results
-
-
-@router.get("/subscriptions/mine/passes", response_model=list[PassOut])
-def subscription_passes(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    passes = db.scalars(
-        select(Pass).where(Pass.user_id == user.id, Pass.subscription_id.is_not(None)).order_by(Pass.created_at.desc())
-    ).all()
-    return [PassOut.model_validate(item).model_copy(update={"qr_code": make_qr_data_url(item.qr_token)}) for item in passes]
