@@ -11,6 +11,7 @@ import AdminDashboard from './pages/admin/AdminDashboard'
 import ManageZoo from './pages/admin/ManageZoo'
 import VerifyPass from './pages/admin/VerifyPass'
 import './App.css'
+import './responsive.css'
 
 function ZooApp() {
   const { user, login, register, demoLogin, logout } = useAuth()
