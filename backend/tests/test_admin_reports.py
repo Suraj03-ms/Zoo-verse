@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.auth import create_access_token
+from app.config import settings
 from app.database import Base, get_db
 from app.main import app
 from app.models import Animal, Booking, Pass, RideSlot, Subscription, User
@@ -115,6 +116,15 @@ def test_admin_reports_are_role_protected(report_client):
     client, tokens, _ = report_client
     response = client.get("/api/admin/ride-bookings", headers={"Authorization": f"Bearer {tokens['user']}"})
     assert response.status_code == 403
+
+
+def test_demo_admin_login_can_be_disabled(report_client, monkeypatch):
+    client, _, _ = report_client
+    monkeypatch.setattr(settings, "enable_demo_admin", False)
+
+    response = client.post("/api/auth/demo/admin")
+
+    assert response.status_code == 404
 
 
 def test_user_history_only_returns_their_own_records(report_client):

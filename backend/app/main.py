@@ -1,5 +1,6 @@
 """FastAPI application entry point."""
 
+import secrets
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
 from decimal import Decimal
@@ -18,10 +19,9 @@ from app.routers import admin_router, auth_router, booking_router, sub_router
 def seed_demo_data() -> None:
     """Create demo accounts, featured animals, and sample ride slots."""
     with SessionLocal() as db:
-        defaults = (
-            ("Demo Visitor", "demo-user@zooverse.com", "USER"),
-            ("Demo Admin", "demo-admin@zooverse.com", "ADMIN"),
-        )
+        defaults = [("Demo Visitor", "demo-user@zooverse.com", "USER")]
+        if settings.enable_demo_admin:
+            defaults.append(("Demo Admin", "demo-admin@zooverse.com", "ADMIN"))
         for full_name, email, role in defaults:
             user = db.scalar(select(models.User).where(models.User.email == email))
             if user is None:
@@ -31,6 +31,24 @@ def seed_demo_data() -> None:
                     role=role,
                     password_hash=hash_password("ZooVerseDemo!2026"),
                 ))
+        if not settings.enable_demo_admin:
+            public_demo_admin = db.scalar(
+                select(models.User).where(models.User.email == "demo-admin@zooverse.com")
+            )
+            if public_demo_admin is not None and public_demo_admin.role == "ADMIN":
+                public_demo_admin.role = "USER"
+                public_demo_admin.password_hash = hash_password(secrets.token_urlsafe(32))
+        if settings.initial_admin_email and settings.initial_admin_password:
+            admin = db.scalar(select(models.User).where(models.User.email == settings.initial_admin_email))
+            if admin is None:
+                db.add(models.User(
+                    full_name="Zoo-Verse Administrator",
+                    email=settings.initial_admin_email,
+                    role="ADMIN",
+                    password_hash=hash_password(settings.initial_admin_password.get_secret_value()),
+                ))
+            elif admin.role != "ADMIN":
+                raise RuntimeError("INITIAL_ADMIN_EMAIL belongs to a non-admin account; choose another email")
         animals = db.scalars(select(models.Animal)).all()
         for animal_name, fee, description in (
             ("Giraffe", "2000.00", "Support the giraffe's care, habitat, and enrichment."),

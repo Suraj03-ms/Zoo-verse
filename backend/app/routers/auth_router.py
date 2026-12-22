@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import create_access_token, get_current_user, hash_password, verify_password
+from app.config import settings
 from app.database import get_db
 from app.models import User
 from app.schemas import LoginRequest, TokenResponse, UserCreate, UserOut
@@ -72,5 +73,7 @@ def demo_user(db: Session = Depends(get_db)):
 
 @router.post("/demo/admin", response_model=TokenResponse)
 def demo_admin(db: Session = Depends(get_db)):
+    if not settings.enable_demo_admin:
+        raise HTTPException(status_code=404, detail="Demo admin login is disabled")
     return _demo_login("ADMIN", db)
 
