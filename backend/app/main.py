@@ -112,10 +112,15 @@ def migrate_booking_pricing_schema() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    migrate_booking_pricing_schema()
-    seed_demo_data()
-    yield
+    # Production schema changes and seeding run separately from request instances.
+    if settings.environment.lower() not in {"production", "prod"}:
+        Base.metadata.create_all(bind=engine)
+        migrate_booking_pricing_schema()
+        seed_demo_data()
+    try:
+        yield
+    finally:
+        engine.dispose()
 
 
 app = FastAPI(
